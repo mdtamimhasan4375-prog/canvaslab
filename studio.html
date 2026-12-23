@@ -1,0 +1,124 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Studio Tools — CanvasLab Art & Design School</title><link rel="stylesheet" href="style.css"></head><body>
+
+<section class="section"><div class="wrap">
+<p class="eyebrow">Studio tools</p><h1>Warm up your eye & hand</h1>
+<p class="muted">A sketchpad, a colour-palette generator and a daily drawing challenge — the same warm-ups our instructors set before class. Everything you make is saved on this device.</p>
+<div class="grid2">
+<div class="panel"><h2>Sketchpad</h2>
+<div class="row" id="chips" style="margin-bottom:12px"></div>
+<div class="row" style="margin-bottom:12px">
+<label style="font-weight:800">Brush <input type="range" id="brush" min="2" max="28" value="6" style="width:130px;vertical-align:middle"></label>
+<button class="btn small ghost" id="eraser-btn" onclick="toggleEraser()">Eraser</button>
+<button class="btn small ghost" onclick="undoStroke()">Undo</button>
+<button class="btn small ghost" onclick="clearSketch()">Clear</button>
+</div>
+<canvas id="sketch" width="900" height="560"></canvas>
+<div class="row" style="margin-top:14px">
+<input id="sketch-title" placeholder="Title your sketch…" style="flex:1;min-width:180px">
+<button class="btn" onclick="saveSketch()">Save to my gallery</button>
+<button class="btn teal" onclick="downloadSketch()">Download PNG</button>
+</div>
+<p class="muted" id="sketch-count"></p>
+<div class="grid" id="my-sketches" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))"></div>
+</div>
+<div>
+<div class="panel"><h2>Colour palette generator</h2>
+<p class="muted">Press generate for a five-colour palette in a harmony our painting instructors teach. Click any swatch to copy its hex code, or save palettes you love.</p>
+<div class="field"><label for="harmony">Harmony</label><select id="harmony">
+<option value="analogous">Analogous (neighbours)</option><option value="complementary">Complementary (opposites)</option>
+<option value="triadic">Triadic (three corners)</option><option value="warm">Warm sunset</option><option value="cool">Cool monsoon</option></select></div>
+<div class="palette" id="palette" style="margin:16px 0"></div>
+<div class="row"><button class="btn" onclick="genPalette()">Generate palette</button>
+<button class="btn ghost" onclick="savePalette()">Save palette</button>
+<button class="btn ghost" onclick="usePalette()">Paint with these colours</button></div>
+<h3 style="margin-top:22px">Saved palettes</h3><div id="saved-palettes"></div>
+</div>
+<div class="panel" style="margin-top:22px"><h2>Drawing challenge</h2>
+<p class="muted">One prompt, ten minutes, no erasing. Mark it done to build your streak.</p>
+<p style="font-size:1.25rem;font-family:Georgia,serif" id="challenge"></p>
+<div class="row"><button class="btn yellow" onclick="newChallenge()">New prompt</button>
+<button class="btn teal" onclick="doneChallenge()">I drew it ✓</button></div>
+<p style="margin-top:14px">🔥 <strong id="streak">0</strong>-day drawing streak · <strong id="done-count">0</strong> challenges completed</p>
+</div>
+</div></div>
+</div></section>
+
+<script src="app.js"></script>
+<script>
+/* sketchpad */
+const cv=$('#sketch'),ctx=cv.getContext('2d');
+ctx.fillStyle='#fffdf7';ctx.fillRect(0,0,cv.width,cv.height);ctx.lineCap='round';ctx.lineJoin='round';
+let colour='#191410',erasing=false,drawing=false,last=null,history=[];
+const COLOURS=['#191410','#ff5a3c','#ffc531','#0e7c7b','#6c4bd8','#ff8fab','#2e7d32','#8d5a2b','#1565c0','#ffffff'];
+function renderChips(list){$('#chips').innerHTML=list.map(c=>`<button class="chip ${c===colour&&!erasing?'sel':''}" style="background:${c}" title="${c}" aria-label="Colour ${c}" onclick="pickColour('${c}')"></button>`).join('')}
+function pickColour(c){colour=c;erasing=false;$('#eraser-btn').textContent='Eraser';renderChips(currentChips)}
+let currentChips=COLOURS;renderChips(currentChips);
+function toggleEraser(){erasing=!erasing;$('#eraser-btn').textContent=erasing?'Eraser on ✓':'Eraser';renderChips(currentChips)}
+function pos(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*cv.width/r.width,y:(e.clientY-r.top)*cv.height/r.height}}
+function pushHistory(){history.push(cv.toDataURL());if(history.length>25)history.shift()}
+cv.addEventListener('pointerdown',e=>{pushHistory();drawing=true;last=pos(e);cv.setPointerCapture(e.pointerId);
+  ctx.strokeStyle=erasing?'#fffdf7':colour;ctx.lineWidth=Number($('#brush').value);
+  ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(last.x+.1,last.y+.1);ctx.stroke()});
+cv.addEventListener('pointermove',e=>{if(!drawing)return;const p=pos(e);
+  ctx.strokeStyle=erasing?'#fffdf7':colour;ctx.lineWidth=Number($('#brush').value);
+  ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);ctx.stroke();last=p});
+['pointerup','pointercancel'].forEach(ev=>cv.addEventListener(ev,()=>drawing=false));
+function undoStroke(){const prev=history.pop();if(!prev){toast('Nothing to undo');return}
+  const img=new Image();img.onload=()=>{ctx.clearRect(0,0,cv.width,cv.height);ctx.drawImage(img,0,0)};img.src=prev;toast('Undone')}
+function clearSketch(){pushHistory();ctx.fillStyle='#fffdf7';ctx.fillRect(0,0,cv.width,cv.height);toast('Fresh page — go!')}
+function saveSketch(){const title=$('#sketch-title').value.trim()||'Untitled sketch';
+  const small=document.createElement('canvas');small.width=450;small.height=280;
+  small.getContext('2d').drawImage(cv,0,0,450,280);
+  const all=store.get('sketches',[]);all.push({id:'SK-'+Date.now().toString(36).toUpperCase(),title,img:small.toDataURL('image/jpeg',.82),at:new Date().toISOString()});
+  try{store.set('sketches',all)}catch(e){toast('Storage is full — delete an older sketch first');return}
+  $('#sketch-title').value='';toast('“'+title+'” saved to your gallery 🎨');renderSketches()}
+function downloadSketch(){const a=document.createElement('a');a.download='canvaslab-sketch.png';a.href=cv.toDataURL('image/png');a.click();toast('Sketch downloaded as PNG')}
+function deleteSketch(id){store.set('sketches',store.get('sketches',[]).filter(s=>s.id!==id));toast('Sketch deleted');renderSketches()}
+function renderSketches(){const all=store.get('sketches',[]);
+  $('#sketch-count').textContent=all.length?all.length+' saved sketch(es) in your gallery':'No saved sketches yet — draw something and save it.';
+  $('#my-sketches').innerHTML=[...all].reverse().map(s=>`<article class="work"><img src="${s.img}" alt="${esc(s.title)}"><div class="body"><strong>${esc(s.title)}</strong><br><span class="muted">${new Date(s.at).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</span><br><button class="btn small ghost" style="margin-top:8px" onclick="deleteSketch('${s.id}')">Delete</button></div></article>`).join('')}
+renderSketches();
+/* palette */
+let palette=[];
+function hslHex(h,s,l){h=((h%360)+360)%360;s/=100;l/=100;const k=n=>(n+h/30)%12;const a=s*Math.min(l,1-l);
+  const f=n=>l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1)));
+  return '#'+[f(0),f(8),f(4)].map(v=>Math.round(v*255).toString(16).padStart(2,'0')).join('').toUpperCase()}
+function genPalette(){const mode=$('#harmony').value;let hues=[];
+  if(mode==='analogous'){const b=Math.random()*360;hues=[b,b+28,b+56,b+84,b+112]}
+  else if(mode==='complementary'){const b=Math.random()*360;hues=[b,b+24,b+180,b+204,b+150]}
+  else if(mode==='triadic'){const b=Math.random()*360;hues=[b,b+120,b+240,b+60,b+300]}
+  else if(mode==='warm'){hues=[8,28,45,350,18].map(h=>h+Math.random()*14-7)}
+  else{hues=[160,185,210,235,140].map(h=>h+Math.random()*14-7)}
+  palette=hues.map((h,i)=>hslHex(h,62+Math.random()*26,[34,48,60,72,44][i]));
+  renderPalette();toast('New '+mode+' palette — click a swatch to copy')}
+function textOn(hex){const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);
+  return (r*299+g*587+b*114)/1000>150?'#191410':'#ffffff'}
+function renderPalette(){$('#palette').innerHTML=palette.map(c=>`<div style="background:${c};color:${textOn(c)}" title="Copy ${c}" onclick="copyHex('${c}')">${c}</div>`).join('')}
+function copyHex(c){if(navigator.clipboard)navigator.clipboard.writeText(c);toast(c+' copied to clipboard')}
+function savePalette(){if(!palette.length)return;const all=store.get('palettes',[]);
+  if(all.some(p=>p.join()===palette.join())){toast('That palette is already saved');return}
+  all.push([...palette]);store.set('palettes',all);toast('Palette saved 🎨');renderSavedPalettes()}
+function deletePalette(i){const all=store.get('palettes',[]);all.splice(i,1);store.set('palettes',all);renderSavedPalettes();toast('Palette deleted')}
+function renderSavedPalettes(){const all=store.get('palettes',[]);
+  $('#saved-palettes').innerHTML=all.length?all.map((p,i)=>`<div class="row" style="margin:10px 0"><div class="palette" style="flex:1;min-height:44px">${p.map(c=>`<div style="background:${c};color:${textOn(c)};font-size:.68rem" onclick="copyHex('${c}')">${c}</div>`).join('')}</div><button class="btn small ghost" onclick="deletePalette(${i})">Delete</button></div>`).join('')
+  :'<p class="muted">No saved palettes yet.</p>'}
+function usePalette(){if(!palette.length)return;currentChips=[...palette,'#191410','#ffffff'];colour=palette[0];erasing=false;renderChips(currentChips);
+  toast('Sketchpad colours updated from your palette');window.scrollTo({top:0,behavior:'smooth'})}
+genPalette();renderSavedPalettes();
+/* challenge */
+const PROMPTS=['Draw your breakfast from memory — no looking!','A rickshaw in the rain, only three colours.','Your hand holding something tiny and precious.','A tree that is also a house.','The view from your window, in five lines or fewer.','A cat wearing a profession: doctor, pilot, chef…','Draw a song you love as shapes and colours.','An old Dhaka doorway with a story behind it.','Your shoes, as if they were mountains.','A portrait using only circles.','Monsoon clouds over a river, no blue allowed.','Design a logo for a tea stall on your street.'];
+let promptIdx=store.get('challengeIdx',0);
+function showChallenge(){$('#challenge').textContent='“'+PROMPTS[promptIdx%PROMPTS.length]+'”';renderStreak()}
+function newChallenge(){promptIdx=(promptIdx+1+Math.floor(Math.random()*3))%PROMPTS.length;store.set('challengeIdx',promptIdx);showChallenge();toast('New prompt — ten minutes, no erasing!')}
+const dayKey=d=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+function doneChallenge(){const all=store.get('challenges',[]);const today=dayKey(new Date());
+  if(all.some(c=>c.day===today)){toast('Already counted today — draw another for joy!');return}
+  all.push({day:today,prompt:PROMPTS[promptIdx%PROMPTS.length],at:new Date().toISOString()});
+  store.set('challenges',all);toast('Challenge complete — streak updated 🔥');renderStreak()}
+function renderStreak(){const all=store.get('challenges',[]);const days=new Set(all.map(c=>c.day));
+  let streak=0;const cur=new Date();if(!days.has(dayKey(cur)))cur.setDate(cur.getDate()-1);
+  while(days.has(dayKey(cur))){streak++;cur.setDate(cur.getDate()-1)}
+  $('#streak').textContent=streak;$('#done-count').textContent=all.length}
+showChallenge();
+</script></body></html>

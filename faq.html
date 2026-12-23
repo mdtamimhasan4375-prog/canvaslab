@@ -1,0 +1,22 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FAQ — CanvasLab Art & Design School</title><link rel="stylesheet" href="style.css"></head><body>
+
+<section class="section"><div class="wrap" style="max-width:860px">
+<p class="eyebrow">Questions</p><h1>Frequently asked questions</h1>
+<div class="toolbar"><div class="field"><label for="q">Search questions</label><input id="q" type="search" oninput="filterFaq()"></div></div>
+<div id="faq-list"></div>
+<p class="muted" id="faq-empty" style="display:none">No question matches that search — <a href="contact.html">ask the front desk</a> and we will answer within one working day.</p>
+<div class="panel" style="margin-top:26px;text-align:center"><h3>Still deciding?</h3>
+<p class="muted">The trial class is free, materials are provided, and there is no obligation to enrol.</p>
+<a class="btn" href="trial.html">Book a free trial</a></div>
+</div></section>
+
+<script src="app.js"></script>
+<script>
+const FAQS=[["What age can my child start?", "Kids Art Club starts at age 5. Drawing and watercolour start at 8–9, pottery and calligraphy at 10, painting, sculpture and digital illustration at 12, photography at 13, graphic design at 14 and UI/UX at 16. Adults can join any course at any age — our oldest current student is 68."], ["Is the trial class really free?", "Yes — a full studio class with a regular instructor and all materials included, plus honest advice on the right course. No card, no obligation. Book on the trial page and we confirm by phone within one working day."], ["Do I need to bring materials?", "No. Tuition includes paints, paper, canvas, clay, glazes, tablets and cameras for studio use. Digital design students are welcome to bring a laptop, and we provide studio machines if you do not have one."], ["How much is tuition?", "Explorer is ৳2,800/month, Creator is ৳4,800/month and Master Studio is ৳8,500/month. Term billing saves 10%, siblings save 15% on the second enrolment, and promo code CANVAS10 takes 10% off a first payment. Course pages show per-course tuition too."], ["Can classes be online?", "Drawing, watercolour, graphic design, UI/UX, digital illustration, calligraphy and portfolio prep are available live online. Painting, pottery, sculpture, photography field work and Kids Art Club are studio-based, because hands-on correction matters most there."], ["What if I miss a class?", "Reschedule free of charge up to 12 hours before the class (Creator and Master Studio) from your dashboard or by phone. Illness on the day: tell us before the class and we will arrange a make-up within the same month where seats allow."], ["Do students exhibit their work?", "Every term ends with an exhibition in our Banani gallery — free for families, with name cards and several pieces for sale. Kids Art Club has its own family expo, and design students present portfolios at Review Day."], ["Do you help with art school and design careers?", "Yes — Portfolio & Art School Prep builds application-ready portfolios, and UI/UX and graphic design students get portfolio reviews, mock interviews and freelance pricing guidance."], ["How do I pay?", "bKash or Nagad to our merchant number 01812-345678, or debit/credit card on the tuition page. Receipts appear instantly in your dashboard. Monthly and term billing are both available."], ["Where are you, and is parking available?", "House 22, Road 7, Banani, Dhaka 1213 — five minutes from Banani Lake. Limited parking is available in front of the school; rickshaws and ride-shares stop at the gate. Open Saturday–Thursday, 9 AM to 9 PM."]];
+function filterFaq(){const q=$('#q').value.trim().toLowerCase();
+  const list=FAQS.filter(f=>!q||(f[0]+' '+f[1]).toLowerCase().includes(q));
+  $('#faq-list').innerHTML=list.map(f=>`<details><summary>${f[0]}</summary><p class="muted">${f[1]}</p></details>`).join('');
+  $('#faq-empty').style.display=list.length?'none':'block'}
+filterFaq();
+</script></body></html>

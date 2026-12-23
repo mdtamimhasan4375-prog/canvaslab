@@ -1,0 +1,46 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Student Gallery — CanvasLab Art & Design School</title><link rel="stylesheet" href="style.css"></head><body>
+
+<section class="section"><div class="wrap">
+<p class="eyebrow">Student gallery</p><h1>The gallery wall</h1>
+<p class="muted">Work from this term's classes and exhibitions. Filter by medium, sort by most loved, and tap ♥ to cheer an artist on — your likes are saved on this device.</p>
+<div class="toolbar">
+<div class="field" style="flex:2"><label for="q">Search works or artists</label><input id="q" type="search" oninput="render()"></div>
+<div class="field"><label for="cat">Medium</label><select id="cat" onchange="render()"><option value="">All media</option></select></div>
+<div class="field"><label for="sort">Sort</label><select id="sort" onchange="render()"><option value="likes">Most loved</option><option value="title">Title A–Z</option><option value="artist">Artist A–Z</option></select></div>
+<label class="row" style="font-weight:800"><input type="checkbox" id="likedOnly" style="width:auto" onchange="render()"> My ♥ only</label>
+</div>
+<p class="muted" id="count"></p>
+<div class="masonry" id="wall"></div>
+<div class="panel" id="empty" style="display:none;text-align:center"><h3>Nothing on this wall yet</h3><p class="muted">No work matches — clear the filter, or make the next piece yourself in a free trial class.</p><button class="btn" onclick="resetFilters()">Show all work</button> <a class="btn ghost" href="trial.html">Book a free trial</a></div>
+<div class="panel" style="margin-top:28px;text-align:center"><h3>Your work belongs here</h3><p class="muted">Every enrolled student exhibits each term. Start with a free trial class and a blank page.</p><a class="btn" href="trial.html">Start creating</a></div>
+</div></section>
+
+<script src="app.js"></script>
+<script>
+$('#cat').innerHTML='<option value="">All media</option>'+[...new Set(WORKS.map(w=>w.cat))].map(c=>`<option>${c}</option>`).join('');
+function resetFilters(){$('#q').value='';$('#cat').value='';$('#likedOnly').checked=false;render()}
+function toggleLike(id){let l=store.get('likedWorks',[]);const w=WORKS.find(x=>x.id===id);
+  if(l.includes(id)){l=l.filter(x=>x!==id);toast('Removed your ♥ from “'+w.title+'”')}else{l.push(id);toast('♥ sent to '+w.artist)}
+  store.set('likedWorks',l);render()}
+function viewWork(id){const w=WORKS.find(x=>x.id===id);const liked=store.get('likedWorks',[]).includes(id);
+  openModal(`<img class="head" style="height:320px" src="${w.img}" alt="${w.title}"><h2>${w.title}</h2>
+  <div class="row"><span class="badge">${w.cat}</span><span class="badge teal">♥ ${w.likes+(liked?1:0)}</span></div>
+  <p><strong>${w.artist}</strong><br><span class="muted">${w.note}</span></p>
+  <div class="row"><button class="btn" onclick="toggleLike('${w.id}');closeModal()">${liked?'Remove ♥':'♥ Love this piece'}</button>
+  <a class="btn ghost" href="courses.html">Learn this medium</a><button class="btn ghost" onclick="closeModal()">Close</button></div>`)}
+function render(){
+  const q=$('#q').value.trim().toLowerCase(),cat=$('#cat').value,sort=$('#sort').value,likedOnly=$('#likedOnly').checked;
+  const liked=store.get('likedWorks',[]);
+  let list=WORKS.filter(w=>(!q||(w.title+' '+w.artist+' '+w.cat).toLowerCase().includes(q))&&(!cat||w.cat===cat)&&(!likedOnly||liked.includes(w.id)));
+  const by={likes:(a,b)=>(b.likes+(liked.includes(b.id)?1:0))-(a.likes+(liked.includes(a.id)?1:0)),title:(a,b)=>a.title.localeCompare(b.title),artist:(a,b)=>a.artist.localeCompare(b.artist)};
+  list.sort(by[sort]);
+  $('#wall').innerHTML=list.map(w=>`<article class="work"><img src="${w.img}" alt="${w.title} by ${w.artist}" style="cursor:pointer" onclick="viewWork('${w.id}')">
+  <div class="body"><div class="row"><span class="badge">${w.cat}</span><span class="spacer"></span>
+  <button class="slot ${liked.includes(w.id)?'sel':''}" onclick="toggleLike('${w.id}')">♥ ${w.likes+(liked.includes(w.id)?1:0)}</button></div>
+  <h3 style="margin-top:8px">${w.title}</h3><p class="muted" style="margin:0">${w.artist}<br>${w.note}</p></div></article>`).join('');
+  $('#empty').style.display=list.length?'none':'block';
+  $('#count').textContent=list.length+' of '+WORKS.length+' works'+(liked.length?' · you ♥ '+liked.length:'');
+}
+render();
+</script></body></html>

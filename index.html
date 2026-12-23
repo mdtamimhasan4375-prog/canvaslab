@@ -1,0 +1,49 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Art & Design School in Dhaka — CanvasLab Art & Design School</title><link rel="stylesheet" href="style.css"></head><body>
+
+<section class="hero"><div class="wrap">
+<div><p class="eyebrow">Banani · Dhaka · Est. 2017</p>
+<h1>Make something<br>beautiful this week.</h1>
+<p class="lead">Drawing, painting, pottery, graphic design, UI/UX and photography — small studio classes with working artists, all materials included, and a gallery wall waiting for your work. Your first class is free.</p>
+<div class="swatches" aria-hidden="true"><i style="background:#ff5a3c"></i><i style="background:#ffc531"></i><i style="background:#0e7c7b"></i><i style="background:#6c4bd8"></i><i style="background:#ff8fab"></i></div>
+<div class="row"><a class="btn" href="trial.html">Book a free trial class</a><a class="btn ghost" href="courses.html">Explore 12 courses</a></div>
+<div class="stats"><div><b>3,800+</b>students taught</div><div><b>12</b>courses</div><div><b>4.9 ★</b>average rating</div><div><b>26</b>exhibitions held</div></div>
+</div>
+<div class="hero-art"><img class="main" src="images/hero.jpg" alt="Artist painting at an easel in the CanvasLab studio">
+<span class="sticker" style="top:16px;left:-8px">First class FREE</span>
+<span class="sticker" style="bottom:20px;right:8px;background:#0e7c7b;color:#fff;transform:rotate(4deg)">Materials included</span></div>
+</div></section>
+<section class="section"><div class="wrap">
+<p class="eyebrow">Start here</p><h2>Most-loved courses</h2>
+<p class="muted">Level, length and tuition on every card — no surprises, materials always included.</p>
+<div class="grid" id="popular"></div>
+<p style="margin-top:22px"><a class="btn teal" href="courses.html">See all 12 courses</a></p>
+</div></section>
+<section class="section" style="background:var(--card);border-block:3px solid var(--ink)"><div class="wrap grid2">
+<div><p class="eyebrow">How it works</p><h2>From blank page to gallery wall</h2>
+<div class="panel" style="margin-bottom:14px"><h3>1 · Free trial class</h3><p class="muted">Join a real class, use our materials, meet your instructor and get honest advice on where to start.</p></div>
+<div class="panel" style="margin-bottom:14px"><h3>2 · Weekly studio classes</h3><p class="muted">Small groups (max 12), structured week-by-week projects and feedback on every piece you make.</p></div>
+<div class="panel"><h3>3 · Exhibit every term</h3><p class="muted">Your work on our gallery wall, a family exhibition night, and portfolio reviews for art school or design careers.</p></div></div>
+<div><img src="images/kids.jpg" alt="Children painting together in Kids Art Club" style="width:100%;height:100%;min-height:340px;object-fit:cover;border:3px solid var(--ink);border-radius:20px;box-shadow:var(--shadow)"></div>
+</div></section>
+<section class="section"><div class="wrap">
+<p class="eyebrow">Student gallery</p><h2>Fresh from the studio</h2>
+<div class="grid" id="home-works"></div>
+<p style="margin-top:22px"><a class="btn yellow" href="gallery.html">Open the full gallery</a> <a class="btn ghost" href="studio.html">Try the Studio sketchpad</a></p>
+</div></section>
+<section class="section" style="background:var(--card);border-top:3px solid var(--ink)"><div class="wrap">
+<h2>What students say</h2><div class="grid" id="reviews"></div>
+<div class="panel" style="margin-top:26px;text-align:center"><h3>Not sure where to begin?</h3>
+<p class="muted">Book a free trial and try drawing, watercolour or pottery in one visit — we will help you find your medium.</p>
+<a class="btn" href="trial.html">Claim a free trial</a></div>
+</div></section>
+
+<script src="app.js"></script>
+<script>
+$('#popular').innerHTML=['drawing','uiux','pottery','kids'].map(id=>courseCard(COURSES.find(c=>c.id===id))).join('');
+$('#home-works').innerHTML=WORKS.slice(0,3).map(w=>`<article class="card"><div class="photo"><img src="${w.img}" alt="${w.title}"></div><div class="body"><span class="badge">${w.cat}</span><h3>${w.title}</h3><p class="muted">${w.artist} · ${w.note}</p><div class="meta"><span>♥ ${w.likes}</span></div></div></article>`).join('');
+const REVIEWS=[['Nusrat Jahan','Parent · Kids Art Club','My 7-year-old counts the days to Saturday art club. The family expo made her feel like a real artist — framed work, name card and all.'],
+['Arifur Rahman','UI/UX Design graduate','I joined with a graphic design background and left with a full app case study. Two months later I signed my first product design job.'],
+['Sharmin Akter','Pottery & Ceramics','I had never touched clay. By week eight I was glazing my own dinner set. Shirin apa makes the wheel feel easy and the studio feels like home.']];
+$('#reviews').innerHTML=REVIEWS.map(r=>`<article class="card"><div class="body"><span style="color:var(--coral);font-size:1.1rem">★★★★★</span><p>“${r[2]}”</p><p class="muted" style="margin-top:auto"><strong>${r[0]}</strong><br>${r[1]}</p></div></article>`).join('');
+</script></body></html>

@@ -1,0 +1,44 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Instructors — CanvasLab Art & Design School</title><link rel="stylesheet" href="style.css"></head><body>
+
+<section class="section"><div class="wrap">
+<p class="eyebrow">Faculty</p><h1>Learn from working artists</h1>
+<p class="muted">Every CanvasLab instructor exhibits, publishes or ships design work professionally — and teaches a maximum of 12 students per class. Filter by field, open a full profile and book a free trial slot.</p>
+<div class="toolbar">
+<div class="field" style="flex:2"><label for="q">Search instructors</label><input id="q" type="search" oninput="render()"></div>
+<div class="field"><label for="field">Field</label><select id="field" onchange="render()"><option value="">All fields</option></select></div>
+<div class="field"><label for="sort">Sort</label><select id="sort" onchange="render()"><option value="rating">Highest rated</option><option value="exp">Most experienced</option><option value="feeAsc">Tuition: low to high</option></select></div>
+</div>
+<p class="muted" id="count"></p><div class="grid" id="grid"></div>
+<div class="panel" id="empty" style="display:none;text-align:center"><h3>No instructor matches</h3><p class="muted">Try another field, or book a trial and we will match you personally.</p><a class="btn" href="trial.html">Book a free trial</a></div>
+</div></section>
+
+<script src="app.js"></script>
+<script>
+$('#field').innerHTML='<option value="">All fields</option>'+[...new Set(INSTRUCTORS.map(t=>t.field))].map(i=>`<option>${i}</option>`).join('');
+function card(t){return `<article class="card"><div class="body">
+<div class="row"><span class="avatar">${initials(t.name)}</span><div><h3 style="margin:0">${t.name}</h3><span class="badge">${t.field}</span></div></div>
+<p class="muted">${t.edu}</p><div class="meta"><span>★ ${t.rating} (${t.reviews} reviews)</span><span>${t.exp} years teaching</span></div>
+<div class="row" style="margin-top:auto"><span class="price">${taka(t.fee)}<small>/month</small></span><span class="spacer"></span>
+<button class="btn small ghost" onclick="showInstructor('${t.id}')">Profile</button>
+<a class="btn small" href="trial.html?instructor=${t.id}">Free trial</a></div></div></article>`}
+function showInstructor(id){const t=INSTRUCTORS.find(x=>x.id===id);if(!t)return;
+  const taken=store.get('bookings',[]).filter(b=>b.instructorId===id).map(b=>b.slot);
+  openModal(`<div class="row"><span class="avatar">${initials(t.name)}</span><div><h2 style="margin:0">${t.name}</h2><span class="badge">${t.field}</span></div></div>
+  <p><strong>${t.edu}</strong></p><p>${t.bio}</p>
+  <div class="meta"><span>★ ${t.rating} (${t.reviews} reviews)</span><span>${t.exp} years teaching</span><span>${taka(t.fee)}/month</span></div>
+  <h3 style="margin-top:18px">Book a free trial slot</h3>
+  <div class="row">${t.slots.map(s=>taken.includes(s)?`<button class="slot taken" disabled title="Already booked">${s}</button>`:`<a class="slot" style="text-decoration:none" href="trial.html?instructor=${t.id}&slot=${encodeURIComponent(s)}">${s}</a>`).join('')}</div>
+  <p class="muted">Slots shown are weekly trial times. Your exact date is confirmed on the next step.</p>
+  <button class="btn ghost" onclick="closeModal()">Close</button>`)}
+function render(){
+  const q=$('#q').value.trim().toLowerCase(),field=$('#field').value,sort=$('#sort').value;
+  let list=INSTRUCTORS.filter(t=>(!q||(t.name+' '+t.field+' '+t.edu).toLowerCase().includes(q))&&(!field||t.field===field));
+  const by={rating:(a,b)=>b.rating-a.rating||b.reviews-a.reviews,exp:(a,b)=>b.exp-a.exp,feeAsc:(a,b)=>a.fee-b.fee};
+  list.sort(by[sort]);
+  $('#grid').innerHTML=list.map(card).join('');
+  $('#empty').style.display=list.length?'none':'block';
+  $('#count').textContent=list.length+' of '+INSTRUCTORS.length+' instructors';
+}
+render();
+</script></body></html>

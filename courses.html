@@ -1,0 +1,36 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Courses — CanvasLab Art & Design School</title><link rel="stylesheet" href="style.css"></head><body>
+
+<section class="section"><div class="wrap">
+<p class="eyebrow">12 courses · Ages 5 to adult</p>
+<h1>Courses for every<br>medium & ambition</h1>
+<p class="muted">Search, filter by category, level and mode, save favourites with ♥, and open any week-by-week curriculum before your free trial.</p>
+<div class="toolbar">
+<div class="field" style="flex:2"><label for="q">Search</label><input id="q" type="search" oninput="render()"></div>
+<div class="field"><label for="cat">Category</label><select id="cat" onchange="render()"><option value="">All categories</option></select></div>
+<div class="field"><label for="level">Level</label><select id="level" onchange="render()"><option value="">Any level</option><option>Beginner</option><option>All levels</option><option>Intermediate</option><option>Advanced</option></select></div>
+<div class="field"><label for="mode">Mode</label><select id="mode" onchange="render()"><option value="">Studio or online</option><option>Studio</option><option>Online</option></select></div>
+<div class="field"><label for="sort">Sort</label><select id="sort" onchange="render()"><option value="pop">Most reviewed</option><option value="feeAsc">Tuition: low to high</option><option value="feeDesc">Tuition: high to low</option><option value="rating">Highest rated</option><option value="weeks">Shortest course</option><option value="name">Name A–Z</option></select></div>
+<label class="row" style="font-weight:800"><input type="checkbox" id="favOnly" style="width:auto" onchange="render()"> Favourites only</label>
+</div>
+<p class="muted" id="count"></p>
+<div class="grid" id="grid"></div>
+<div class="panel" id="empty" style="display:none;text-align:center"><h3>No course matches that combination</h3><p class="muted">Try widening the level or category — or talk to us and we will suggest the right starting medium.</p><button class="btn" onclick="resetFilters()">Reset filters</button> <a class="btn ghost" href="contact.html">Ask us</a></div>
+</div></section>
+
+<script src="app.js"></script>
+<script>
+$('#cat').innerHTML='<option value="">All categories</option>'+[...new Set(COURSES.map(c=>c.cat))].map(c=>`<option>${c}</option>`).join('');
+function resetFilters(){$('#q').value='';$('#cat').value='';$('#level').value='';$('#mode').value='';$('#favOnly').checked=false;render()}
+function render(){
+  const q=$('#q').value.trim().toLowerCase(),cat=$('#cat').value,level=$('#level').value,mode=$('#mode').value,sort=$('#sort').value,favOnly=$('#favOnly').checked;
+  const favs=store.get('favCourses',[]);
+  let list=COURSES.filter(c=>(!q||(c.name+' '+c.cat+' '+c.desc).toLowerCase().includes(q))&&(!cat||c.cat===cat)&&(!level||c.level===level)&&(!mode||c.mode.includes(mode))&&(!favOnly||favs.includes(c.id)));
+  const by={pop:(a,b)=>b.reviews-a.reviews,feeAsc:(a,b)=>a.fee-b.fee,feeDesc:(a,b)=>b.fee-a.fee,rating:(a,b)=>b.rating-a.rating||b.reviews-a.reviews,weeks:(a,b)=>a.weeks-b.weeks,name:(a,b)=>a.name.localeCompare(b.name)};
+  list.sort(by[sort]);
+  $('#grid').innerHTML=list.map(courseCard).join('');
+  $('#empty').style.display=list.length?'none':'block';
+  $('#count').textContent=list.length+' of '+COURSES.length+' courses'+(favs.length?' · '+favs.length+' saved as favourite':'');
+}
+window.refreshFavs=render;render();
+</script></body></html>
